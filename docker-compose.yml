@@ -1,0 +1,21 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: padel-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:27018:27017"   # solo accesible desde mi máquina
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      # si el replica set no está iniciado, lo inicia
+      test: >
+        mongosh --quiet --eval
+        "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'localhost:27017'}]}).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  mongo_data:
